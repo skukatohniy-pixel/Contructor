@@ -1,0 +1,31 @@
+name: Build Personal HTML-to-APK Builder
+
+on:
+  push:
+    branches: [ main, master ]
+  workflow_dispatch:
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Unpack project zip
+        run: unzip -o personal-html-to-apk-builder.zip
+      - uses: actions/setup-java@v4
+        with:
+          java-version: '17'
+          distribution: 'temurin'
+      - uses: gradle/actions/setup-gradle@v4
+      - name: Build Stub APK
+        run: gradle :stub:assembleDebug --no-daemon
+      - name: Copy Stub into Builder
+        run: |
+          mkdir -p app/src/main/assets
+          cp stub/build/outputs/apk/debug/stub-debug.apk app/src/main/assets/stub_template.apk
+      - name: Build Builder APK
+        run: gradle :app:assembleDebug --no-daemon
+      - uses: actions/upload-artifact@v4
+        with:
+          name: personal-builder-apk
+          path: app/build/outputs/apk/debug/*.apk
